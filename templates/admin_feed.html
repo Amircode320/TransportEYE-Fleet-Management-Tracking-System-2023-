@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Live Vehicle Camera Feed</title>
+    <script src="https://8x8.vc/vpaas-magic-cookie-4b28571c5631442dbb6e1e65043a0ac9/external_api.js" async></script>
+    <style>
+      html, body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        font-family: Arial, sans-serif;
+      }
+      h1 {
+        text-align: center;
+        margin: 10px 0;
+      }
+      #admin-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        gap: 10px;
+        padding: 10px;
+      }
+      .feed {
+        border: 2px solid #ccc;
+        height: 300px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Admin Dashboard - 4 Vehicle Feeds</h1>
+    <div id="admin-container">
+      <div id="vehicleFeed1" class="feed"></div>
+      <div id="vehicleFeed2" class="feed"></div>
+      <div id="vehicleFeed3" class="feed"></div>
+      <div id="vehicleFeed4" class="feed"></div>
+    </div>
+
+    <script>
+      window.onload = () => {
+        const domain = "8x8.vc";
+        const jwtToken = "eyJraWQiOiJ2cGFhcy1tYWdpYy1jb29raWUtNGIyODU3MWM1NjMxNDQyZGJiNmUxZTY1MDQzYTBhYzkvYmY0MGJlLVNBTVBMRV9BUFAiLCJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiJqaXRzaSIsImlzcyI6ImNoYXQiLCJpYXQiOjE3NDMxNTc3MDAsImV4cCI6MTc0MzE2NDkwMCwibmJmIjoxNzQzMTU3Njk1LCJzdWIiOiJ2cGFhcy1tYWdpYy1jb29raWUtNGIyODU3MWM1NjMxNDQyZGJiNmUxZTY1MDQzYTBhYzkiLCJjb250ZXh0Ijp7ImZlYXR1cmVzIjp7ImxpdmVzdHJlYW1pbmciOmZhbHNlLCJvdXRib3VuZC1jYWxsIjpmYWxzZSwic2lwLW91dGJvdW5kLWNhbGwiOmZhbHNlLCJ0cmFuc2NyaXB0aW9uIjpmYWxzZSwicmVjb3JkaW5nIjpmYWxzZX0sInVzZXIiOnsiaGlkZGVuLWZyb20tcmVjb3JkZXIiOmZhbHNlLCJtb2RlcmF0b3IiOnRydWUsIm5hbWUiOiJUZXN0IFVzZXIiLCJpZCI6Imdvb2dsZS1vYXV0aDJ8MTEwMTU0OTcwNzk3NTMyNzY0MzEyIiwiYXZhdGFyIjoiIiwiZW1haWwiOiJ0ZXN0LnVzZXJAY29tcGFueS5jb20ifX0sInJvb20iOiIqIn0.YdF-Wfj6nv1HdwxHXjjKp5BHjyJqQy8sx_f8_AkBe6cWLxluw9DuRMS6xpBw_mwZL2lmxK6O70cEaga8dgCU3ARdRvFG4U4Vlnxi18AEeMQB2-6eGJEV7AyC7oc-6s3vLkAhBSpZxxpiESQTXFCjIpRgObmVY9cdsA-IohhKwogcnbjEo_ieQFYDZkFETQjjQjcv4rZN3hO7s6xDMnqO0TDph0pAue89NtlGY9z373rBjpxHoossusahGu2yuMFaWO7jJtnvV429TxnQ2LHoM6ELAHADvXjl78b0Me7vr3I5vL1qRrk6T1FD0wM6bJ_G8RcXBCKC7cnVQ0oGe5ptnw";
+
+        // Vehicle Feed 1
+        new JitsiMeetExternalAPI(domain, {
+          roomName: "vpaas-magic-cookie-4b28571c5631442dbb6e1e65043a0ac9/VehicleRoom1",
+          parentNode: document.getElementById("vehicleFeed1"),
+          width: "100%",
+          height: "100%",
+          interfaceConfigOverwrite: { TOOLBAR_BUTTONS: [] },
+          configOverwrite: { defaultLanguage: "en" },
+          jwt: jwtToken
+        });
+
+        // Vehicle Feed 2
+        new JitsiMeetExternalAPI(domain, {
+          roomName: "vpaas-magic-cookie-4b28571c5631442dbb6e1e65043a0ac9/VehicleRoom2",
+          parentNode: document.getElementById("vehicleFeed2"),
+          width: "100%",
+          height: "100%",
+          interfaceConfigOverwrite: { TOOLBAR_BUTTONS: [] },
+          configOverwrite: { defaultLanguage: "en" },
+          jwt: jwtToken
+        });
+
+        // Vehicle Feed 3
+        new JitsiMeetExternalAPI(domain, {
+          roomName: "vpaas-magic-cookie-4b28571c5631442dbb6e1e65043a0ac9/VehicleRoom3",
+          parentNode: document.getElementById("vehicleFeed3"),
+          width: "100%",
+          height: "100%",
+          interfaceConfigOverwrite: { TOOLBAR_BUTTONS: [] },
+          configOverwrite: { defaultLanguage: "en" },
+          jwt: jwtToken
+        });
+
+        // Vehicle Feed 4
+        new JitsiMeetExternalAPI(domain, {
+          roomName: "vpaas-magic-cookie-4b28571c5631442dbb6e1e65043a0ac9/VehicleRoom4",
+          parentNode: document.getElementById("vehicleFeed4"),
+          width: "100%",
+          height: "100%",
+          interfaceConfigOverwrite: { TOOLBAR_BUTTONS: [] },
+          configOverwrite: { defaultLanguage: "en" },
+          jwt: jwtToken
+        });
+      };
+    </script>
+  </body>
+</html>

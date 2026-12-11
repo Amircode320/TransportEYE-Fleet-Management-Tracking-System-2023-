@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+build/
+dist/
+*.spec
+reports/
+*.pdf
+
+# Firebase private credentials
+transporteye-dd645-firebase-adminsdk-fbsvc-b04dec4dd0.json
+*firebase-adminsdk*.json
+

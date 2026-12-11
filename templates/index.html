@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>TransportEYE - Enhanced Tracking</title>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  <script src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key }}"></script>
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; }
+    #map { width: 100%; height: 90vh; }
+    .header {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.5);
+      color: white;
+      padding: 6px 15px;
+      font-size: 18px;
+      font-weight: bold;
+      border-radius: 8px;
+      z-index: 1000;
+    }
+    .city-label {
+      background: white;
+      padding: 4px 8px;
+      border-radius: 4px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+<div class="header">TransportEYE - Live Tracking & Routes</div>
+<div id="map"></div>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyB497frWxbQe2Ipsh4yz0XdVbmnVXd3csI0",
+    authDomain: "transporteye-dd645.firebaseapp.com",
+    databaseURL: "https://transporteye-dd645-default-rtdb.firebaseio.com",
+    projectId: "transporteye-dd645",
+    storageBucket: "transporteye-dd645.appspot.com",
+    messagingSenderId: "432183197927",
+    appId: "1:432183197927:web:4380d4e06179437364e242",
+    measurementId: "G-FLWHPZVWJP"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const database = firebase.database();
+
+  let map;
+  const markers = {};
+  const routeRenderers = [];
+
+  function initMap() {
+    map = new google.maps.Map(document.getElementById('map'), {
+      zoom: 6,
+      center: { lat: 19.7515, lng: 75.7139 }
+    });
+
+    fetchAllRoutes();
+    setupDeviceTracking();
+  }
+
+  function setupDeviceTracking() {
+    database.ref('devices').on('child_added', (deviceSnapshot) => {
+      const deviceId = deviceSnapshot.key;
+      const deviceRef = database.ref(`devices/${deviceId}/location_data`);
+
+      deviceRef.limitToLast(1).on('child_added', (locationSnapshot) => {
+        const location = locationSnapshot.val();
+        updateOrCreateMarker(deviceId, location);
+      });
+    });
+
+    database.ref('devices').on('child_removed', (deviceSnapshot) => {
+      const deviceId = deviceSnapshot.key;
+      if (markers[deviceId]) {
+        markers[deviceId].setMap(null);
+        delete markers[deviceId];
+      }
+    });
+  }
+
+  function fetchAllRoutes() {
+    database.ref('Route').once('value', (snapshot) => {
+      snapshot.forEach((childSnapshot) => {
+        const routeData = childSnapshot.val();
+        drawSingleRoute(routeData.Source, routeData.Destination);
+      });
+    });
+  }
+
+  function drawSingleRoute(sourceCity, destinationCity) {
+    const directionsService = new google.maps.DirectionsService();
+    const directionsRenderer = new google.maps.DirectionsRenderer({
+      suppressMarkers: true,
+      preserveViewport: true,
+      polylineOptions: {
+        strokeColor: "#4169E1", // Sky Blue
+        strokeOpacity: 0.9,
+        strokeWeight: 5 // 5px मोटाई
+      }
+    });
+
+    directionsService.route({
+      origin: sourceCity,
+      destination: destinationCity,
+      travelMode: google.maps.TravelMode.DRIVING
+    }, (response, status) => {
+      if (status === 'OK') {
+        directionsRenderer.setMap(map);
+        directionsRenderer.setDirections(response);
+        routeRenderers.push(directionsRenderer);
+
+        // सोर्स और डेस्टिनेशन के लिए लेबल जोड़ें
+        addCityLabel(response.routes[0].legs[0].start_location, sourceCity);
+        addCityLabel(response.routes[0].legs[0].end_location, destinationCity);
+      }
+    });
+  }
+
+  function addCityLabel(position, cityName) {
+    new google.maps.Marker({
+      position: position,
+      map: map,
+      icon: {
+        url: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="40">
+            <rect width="100%" height="100%" fill="white" rx="5" ry="5"/>
+            <text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" 
+                  font-family="Arial" font-size="14" fill="#1E90FF">${cityName}</text>
+          </svg>`
+        ),
+        scaledSize: new google.maps.Size(120, 40)
+      },
+      label: {
+        text: cityName,
+        color: "#1E90FF",
+        fontSize: "14px",
+        fontWeight: "bold"
+      }
+    });
+  }
+
+  function updateOrCreateMarker(deviceId, location) {
+    const pos = { 
+      lat: location.latitude,
+      lng: location.longitude 
+    };
+
+    if (!markers[deviceId]) {
+      markers[deviceId] = new google.maps.Marker({
+        position: pos,
+        map: map,
+        title: `Device: ${deviceId}`,
+        icon: {
+          url: "http://maps.google.com/mapfiles/ms/icons/red-dot.png",
+          scaledSize: new google.maps.Size(40, 40)
+        }
+      });
+
+      const infoWindow = new google.maps.InfoWindow({
+        content: `
+          <div class="info-window">
+            <h3>${deviceId}</h3>
+            <p>Lat: ${location.latitude.toFixed(5)}</p>
+            <p>Lng: ${location.longitude.toFixed(5)}</p>
+            <p>Speed: ${location.speed} m/s</p>
+            <p>Updated: ${location.timestamp}</p>
+          </div>
+        `
+      });
+
+      markers[deviceId].addListener('click', () => {
+        infoWindow.open(map, markers[deviceId]);
+      });
+    } else {
+      markers[deviceId].setPosition(pos);
+    }
+  }
+
+  window.onload = initMap;
+</script>
+</body>
+</html>

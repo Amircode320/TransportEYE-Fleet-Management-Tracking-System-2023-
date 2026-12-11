@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Route Optimizer</title>
+    <script src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key }}&libraries=places"></script>
+    <style>
+        body, html { height: 100%; margin: 0; }
+        #map { height: 80%; }
+        #panel { height: 20%; display: flex; justify-content: center; align-items: center; }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+    <div id="panel">
+        <input id="source" type="text" placeholder="Enter source" style="margin-right: 10px;">
+        <input id="destination" type="text" placeholder="Enter destination" style="margin-right: 10px;">
+        <button onclick="calculateRoute()">Get Route</button>
+    </div>
+
+    <script>
+        let map, directionsService, directionsRenderer;
+
+        function initMap() {
+            map = new google.maps.Map(document.getElementById("map"), {
+                center: { lat: 19.925, lng: 79.319 },
+                zoom: 8,
+            });
+            directionsService = new google.maps.DirectionsService();
+            directionsRenderer = new google.maps.DirectionsRenderer();
+            directionsRenderer.setMap(map);
+        }
+
+        function calculateRoute() {
+            const source = document.getElementById("source").value;
+            const destination = document.getElementById("destination").value;
+
+            if (!source || !destination) {
+                alert("Please enter both source and destination.");
+                return;
+            }
+
+            const request = {
+                origin: source,
+                destination: destination,
+                travelMode: google.maps.TravelMode.DRIVING,
+            };
+
+            directionsService.route(request, (result, status) => {
+                if (status === "OK") {
+                    directionsRenderer.setDirections(result);
+                } else {
+                    alert("Error fetching route: " + status);
+                }
+            });
+        }
+
+        // Initialize the map
+        window.onload = initMap;
+    </script>
+</body>
+</html>
